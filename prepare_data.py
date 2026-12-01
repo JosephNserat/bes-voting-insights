@@ -88,9 +88,9 @@ COMPARE = [
               'think that the UK should allow many fewer immigrants. Where would you place yourself?',
          low='Allow many fewer', high='Allow many more'),
     dict(key='euRefVoteAfter', short='EU membership', binary=['Rejoin the EU', 'Stay out of the EU'],
-         text='If there was a referendum on the UK’s membership of the EU, how would you vote?'),
+         text='If there was another referendum on EU membership, how do you think you would vote?'),
     dict(key='al2', short='Death penalty', agree=True,
-         text='For some crimes, the death penalty is the most appropriate sentence.'),
+         text='How much do you agree or disagree with the following statement? For some crimes, the death penalty is the most appropriate sentence.'),
     dict(key='satDemUK', short='Satisfaction with democracy', ordinal=True,
          text='On the whole, how satisfied or dissatisfied are you with the way that democracy works in the UK?'),
 ]
@@ -205,7 +205,7 @@ def main(path):
         'meta': {
             'title': 'BES Voting Insights (prototype)',
             'source': 'British Election Study Internet Panel, Wave 29',
-            'fieldwork': f"{df.starttime.min():%d %B %Y} – {df.starttime.max():%d %B %Y}",
+            'fieldwork': f"{df.starttime.min().day} to {df.starttime.max().day} {df.starttime.max():%B %Y}",
             'n': int(len(df)),
             'weight': 'wt (Wave 29 weight)',
             'min_n': MIN_N,

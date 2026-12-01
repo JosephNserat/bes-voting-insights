@@ -236,6 +236,7 @@ table.heat td.max { font-weight: 700; }
 .pval { text-align: right; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .q-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; margin-top: 14px; }
 .q-you { margin: 0; font-size: 14px; min-height: 1.5em; max-width: 62ch; }
+.q-base { margin: 8px 0 0; font-size: 12px; color: var(--ink-3); }
 .q-you.empty { color: var(--ink-3); }
 .linkbtn { font: inherit; font-size: 13px; color: var(--ink-2); background: none; border: 0; padding: 2px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .linkbtn:hover { color: var(--ink); }
@@ -356,7 +357,7 @@ footer.foot { margin-top: 40px; padding-block: 22px 40px; border-top: 1px solid 
           <li>All percentages and averages use the Wave 29 survey weight.</li>
           <li>Error bars are 95% confidence intervals based on the effective sample size of the weighted data.</li>
           <li>Groups with fewer than 50 respondents are not shown.</li>
-          <li>“Don’t know” answers are excluded from averages and reported separately.</li>
+          <li>“Don’t know” answers are excluded from averages and reported separately. In “Compare yourself”, all figures are based on respondents who chose one of the answers shown.</li>
           <li>Vote at the 2024 election is the vote respondents recalled in this wave.</li>
           <li>The most important issue was asked as an open question. The BES coded the answers with a large language model, and this prototype groups the codes into twelve categories.</li>
         </ul>
@@ -376,7 +377,7 @@ footer.foot { margin-top: 40px; padding-block: 22px 40px; border-top: 1px solid 
           <li>Recalled vote can differ from the actual vote.</li>
           <li>Small electorates such as Plaid Cymru have wider uncertainty. The SNP and Plaid Cymru only stood in Scotland and Wales.</li>
           <li>The comparison uses averages and ignores how much voters of the same party differ from each other.</li>
-          <li>Question texts are shortened. The full wording is in the BES questionnaire.</li>
+          <li>Question texts are adapted from the BES questionnaire and shortened in places.</li>
         </ul>
       </div>
       <div class="card">
@@ -754,6 +755,9 @@ footer.foot { margin-top: 40px; padding-block: 22px 40px; border-top: 1px solid 
       g.appendChild(lab); g.appendChild(tr); g.appendChild(val);
     });
     art.appendChild(g);
+    art.appendChild(el('p', 'q-base', q.key === 'euRefVoteAfter'
+      ? 'Based on respondents who chose one of the two answers. “Would not vote” and “don’t know” are left out.'
+      : 'Based on respondents who chose one of the answers above. “Don’t know” is left out.'));
     var foot = el('div', 'q-foot');
     var yp = el('p', 'q-you empty', 'Choose an answer to see where you stand.'); yp.setAttribute('aria-live', 'polite');
     var skip = el('button', 'linkbtn', 'Clear answer'); skip.type = 'button';
@@ -773,9 +777,9 @@ footer.foot { margin-top: 40px; padding-block: 22px 40px; border-top: 1px solid 
     dist.forEach(function (p, i) { if (i < a) lower += p; if (i > a) higher += p; });
     n.text.className = 'q-you';
     if (q.min != null) {
-      n.text.textContent = pct(same) + ' of all respondents chose ' + q.options[a] + ' as well. ' + pct(lower) + ' chose a lower and ' + pct(higher) + ' a higher value.';
+      n.text.textContent = 'Of all respondents, ' + pct(same) + ' chose ' + q.options[a] + ' as well, while ' + pct(lower) + ' chose a lower and ' + pct(higher) + ' a higher value.';
     } else {
-      n.text.textContent = pct(same) + ' of all respondents gave the same answer: “' + q.options[a] + '”.';
+      n.text.textContent = 'Of all respondents, ' + pct(same) + ' gave the same answer (“' + q.options[a] + '”).';
     }
   }
 

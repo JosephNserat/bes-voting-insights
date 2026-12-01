@@ -2,7 +2,7 @@
  "meta": {
   "title": "BES Voting Insights (prototype)",
   "source": "British Election Study Internet Panel, Wave 29",
-  "fieldwork": "05 July 2024 – 19 July 2024",
+  "fieldwork": "5 to 19 July 2024",
   "n": 31098,
   "weight": "wt (Wave 29 weight)",
   "min_n": 50,
@@ -7857,7 +7857,7 @@
   {
    "key": "euRefVoteAfter",
    "short": "EU membership",
-   "text": "If there was a referendum on the UK’s membership of the EU, how would you vote?",
+   "text": "If there was another referendum on EU membership, how do you think you would vote?",
    "options": [
     "Rejoin the EU",
     "Stay out of the EU"
@@ -7933,7 +7933,7 @@
    "key": "al2",
    "short": "Death penalty",
    "agree": true,
-   "text": "For some crimes, the death penalty is the most appropriate sentence.",
+   "text": "How much do you agree or disagree with the following statement? For some crimes, the death penalty is the most appropriate sentence.",
    "options": [
     "Strongly disagree",
     "Disagree",
