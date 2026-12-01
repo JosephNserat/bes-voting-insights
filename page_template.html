@@ -1,0 +1,825 @@
+<title>Voting Insights Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Explore attitudes of British voters after the 2024 General Election and compare your own views with the electorates of the parties. Prototype built with British Election Study data (Wave 29).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+:root {
+  --paper: #f2f3f5;
+  --surface: #ffffff;
+  --ink: #14171b;
+  --ink-2: #525a64;
+  --ink-3: #78818b;
+  --rule: #e1e4e8;
+  --rule-2: #c5cad1;
+  --wash: #eceef1;
+  --sel: #14171b;
+  --on-sel: #ffffff;
+
+  --p-lab: #e4003b; --p-con: #0087dc; --p-ref: #12b6cf; --p-ld: #f7a21b; --p-grn: #02a95b;
+  --p-snp: #e3be00; --p-pc: #1f6e55; --p-oth: #7d858e; --p-dnv: #b2b8bf; --p-all: #14171b;
+
+  --neg2: #9c4a17; --neg1: #e3a273; --mid: #d6d3ce; --pos1: #ab9fe4; --pos2: #5a44c2; --dkc: #e9ebee; --oth: #c3c8ce;
+  --on-neg2: #ffffff; --on-neg1: #14171b; --on-mid: #14171b; --on-pos1: #14171b; --on-pos2: #ffffff; --on-dkc: #525a64; --on-oth: #14171b;
+  --heat: #5a44c2; --heat-on: #ffffff;
+
+  --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 6px;
+  --lw: 10rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e1012; --surface: #171a1e; --ink: #eceef1; --ink-2: #a5adb6; --ink-3: #7f8892;
+    --rule: #2a2f35; --rule-2: #3e454d; --wash: #20252b; --sel: #eceef1; --on-sel: #111316;
+    --p-lab: #ff4f6e; --p-con: #3aa5f2; --p-ref: #3ccbe0; --p-ld: #ffb43d; --p-grn: #2cc27b;
+    --p-snp: #f4d63f; --p-pc: #45ac8d; --p-oth: #9098a1; --p-dnv: #5c636b; --p-all: #eceef1;
+    --neg2: #e08a4d; --neg1: #87522f; --mid: #4a4845; --pos1: #5b4ba3; --pos2: #a897f6; --dkc: #2a2e33; --oth: #3d434a;
+    --on-neg2: #111316; --on-neg1: #ffffff; --on-mid: #ffffff; --on-pos1: #ffffff; --on-pos2: #111316; --on-dkc: #a5adb6; --on-oth: #eceef1;
+    --heat: #a897f6; --heat-on: #111316;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e1012; --surface: #171a1e; --ink: #eceef1; --ink-2: #a5adb6; --ink-3: #7f8892;
+  --rule: #2a2f35; --rule-2: #3e454d; --wash: #20252b; --sel: #eceef1; --on-sel: #111316;
+  --p-lab: #ff4f6e; --p-con: #3aa5f2; --p-ref: #3ccbe0; --p-ld: #ffb43d; --p-grn: #2cc27b;
+  --p-snp: #f4d63f; --p-pc: #45ac8d; --p-oth: #9098a1; --p-dnv: #5c636b; --p-all: #eceef1;
+  --neg2: #e08a4d; --neg1: #87522f; --mid: #4a4845; --pos1: #5b4ba3; --pos2: #a897f6; --dkc: #2a2e33; --oth: #3d434a;
+  --on-neg2: #111316; --on-neg1: #ffffff; --on-mid: #ffffff; --on-pos1: #ffffff; --on-pos2: #111316; --on-dkc: #a5adb6; --on-oth: #eceef1;
+  --heat: #a897f6; --heat-on: #111316;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+}
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ---------- masthead */
+.masthead { padding-block: 40px 28px; border-bottom: 1px solid var(--rule-2); }
+.eyebrow {
+  font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-2);
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+}
+.tag { border: 1.5px solid var(--ink); color: var(--ink); padding: 1px 7px; border-radius: 3px; letter-spacing: .08em; }
+.masthead h1 {
+  font-size: clamp(40px, 7.4vw, 84px); line-height: .95; font-weight: 800; font-stretch: 112%;
+  letter-spacing: -.02em; margin-top: 14px;
+}
+.lede { max-width: 64ch; font-size: 17px; color: var(--ink-2); margin: 16px 0 0; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 24px 0 0; padding: 0; list-style: none; }
+.facts li { display: flex; flex-direction: column; }
+.facts b { font-family: var(--f-display); font-size: 22px; font-weight: 700; font-stretch: 100%; line-height: 1.2; }
+.facts span { font-size: 12.5px; color: var(--ink-2); }
+.sitenav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 26px; }
+.sitenav a {
+  text-decoration: none; font-weight: 600; font-size: 14px; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid var(--rule-2); background: var(--surface);
+}
+.sitenav a:hover { border-color: var(--ink); }
+
+/* ---------- sections */
+section.block { padding-block: 44px 8px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 6px; }
+.sec-head h2 { font-size: clamp(26px, 3.6vw, 36px); font-weight: 750; font-stretch: 106%; letter-spacing: -.01em; }
+.sec-head .num { font-family: var(--f-display); font-size: 13px; font-weight: 700; color: var(--ink-3); letter-spacing: .08em; }
+.sec-intro { max-width: 68ch; color: var(--ink-2); margin: 4px 0 20px; }
+
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 20px; min-width: 0; }
+
+/* ---------- controls */
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; margin-bottom: 14px; }
+.ctl { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ctl > label, .ctl > .lbl { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+select {
+  font: inherit; font-size: 15px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--rule-2); border-radius: var(--radius); padding: 8px 34px 8px 12px; max-width: 100%;
+  appearance: none; -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 52%, calc(100% - 12px) 52%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.ctl-q { flex: 1 1 340px; }
+.ctl-q select { width: 100%; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; border: 0; padding: 0; margin: 0; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label {
+  cursor: pointer; font-size: 14px; font-weight: 600; padding: 7px 12px; border-radius: var(--radius);
+  border: 1px solid var(--rule-2); background: var(--surface); color: var(--ink); line-height: 1.3;
+}
+.seg label:hover { border-color: var(--ink); }
+.seg input:checked + label { background: var(--sel); color: var(--on-sel); border-color: var(--sel); }
+.seg input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- chart card */
+.chart-title { font-family: var(--f-display); font-size: 20px; font-weight: 700; font-stretch: 100%; line-height: 1.3; }
+.chart-sub { color: var(--ink-2); font-size: 13.5px; margin: 4px 0 18px; }
+.chart { min-width: 0; }
+.note { font-size: 12.5px; color: var(--ink-2); margin: 16px 0 0; max-width: 90ch; }
+details.numbers { margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 10px; }
+details.numbers summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
+.table-wrap { overflow-x: auto; margin-top: 10px; }
+table.data { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 100%; }
+table.data th, table.data td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+table.data th:first-child, table.data td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
+table.data thead th { font-weight: 600; color: var(--ink-2); vertical-align: bottom; white-space: normal; min-width: 4.5rem; }
+
+/* dot plot */
+.dp-row, .dp-axis, .dp-head { display: grid; grid-template-columns: var(--lw) minmax(0, 1fr) 3.2rem 3.6rem; column-gap: 12px; align-items: center; }
+.dp-head { font-size: 12px; color: var(--ink-2); font-weight: 600; padding-bottom: 6px; }
+.dp-head .r, .dp-row .r { text-align: right; }
+.dp-row { min-height: 34px; border-radius: 4px; }
+.dp-row:hover, .dp-row:focus-visible { background: var(--wash); }
+.dp-label { font-size: 14px; line-height: 1.25; padding-left: 4px; }
+.dp-val { font-weight: 600; font-variant-numeric: tabular-nums; font-size: 14px; }
+.dp-dk { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 13px; }
+.track { position: relative; height: 34px; }
+.track .base { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--rule); }
+.track .tick { position: absolute; top: 9px; bottom: 9px; width: 1px; background: var(--rule); }
+.track .ci { position: absolute; top: calc(50% - 1px); height: 2px; background: var(--ink-3); border-radius: 1px; }
+.dot {
+  position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+  background: var(--c, var(--ink)); box-shadow: 0 0 0 2px var(--surface);
+}
+.dp-row:hover .dot, .dp-row:focus-visible .dot { box-shadow: 0 0 0 2px var(--wash); }
+.dp-axis { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.axis-ticks { position: relative; height: 18px; }
+.axis-ticks span { position: absolute; transform: translateX(-50%); }
+.anchors { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+.anchors span { max-width: 46%; line-height: 1.3; }
+.anchors span:last-child { text-align: right; }
+.supp { font-size: 12.5px; color: var(--ink-3); font-style: italic; }
+
+/* histogram */
+.hist { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); align-items: end; height: 190px; position: relative; border-bottom: 1px solid var(--rule-2); margin-top: 30px; }
+.hist .col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+.hist .col:hover .bar, .hist .col:focus-visible .bar { filter: brightness(1.15); }
+.hist .bar { width: min(28px, 70%); background: var(--ink); border-radius: 4px 4px 0 0; min-height: 1px; }
+.hist .vlab { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+.hist-x { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); font-size: 12px; color: var(--ink-3); text-align: center; font-variant-numeric: tabular-nums; padding-top: 4px; }
+.mean-mark { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--ink-2); pointer-events: none; }
+.mean-mark span { position: absolute; top: -26px; left: -1px; transform: translateX(-50%); white-space: nowrap; font-size: 12.5px; font-weight: 600; background: var(--surface); padding: 0 4px; }
+
+/* stacked bars */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 14px; font-size: 13px; color: var(--ink-2); }
+.legend .key { display: inline-flex; align-items: center; gap: 6px; }
+.legend .sw { width: 12px; height: 12px; border-radius: 3px; background: var(--c); flex: none; }
+.legend .sw.line { height: 3px; border-radius: 2px; }
+.sb-row { display: grid; grid-template-columns: var(--lw) minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 34px; }
+.sb-bar { display: flex; gap: 2px; height: 22px; min-width: 0; }
+.seg-b {
+  flex: var(--w) 1 0; min-width: 0; background: var(--c); color: var(--on); display: flex; align-items: center;
+  font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; padding-left: 6px; white-space: nowrap; overflow: visible;
+}
+.seg-b:first-child { border-radius: 4px 0 0 4px; }
+.seg-b:last-child { border-radius: 0 4px 4px 0; }
+.seg-b:hover, .seg-b:focus-visible { filter: brightness(1.12); }
+.seg-b .t { pointer-events: none; }
+
+/* heat table */
+table.heat { border-collapse: separate; border-spacing: 2px; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.heat th { font-weight: 600; font-size: 12px; color: var(--ink-2); vertical-align: bottom; text-align: center; padding: 4px; min-width: 4.4rem; line-height: 1.25; }
+table.heat th.rowh { text-align: left; font-size: 14px; color: var(--ink); font-weight: 400; min-width: 8.5rem; position: sticky; left: 0; background: var(--surface); }
+table.heat td { text-align: center; padding: 7px 4px; border-radius: 3px; background: color-mix(in oklab, var(--heat) var(--a), var(--surface)); }
+table.heat td.strong { color: var(--heat-on); }
+table.heat td.max { font-weight: 700; }
+
+/* ---------- compare */
+.compare-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+@media (min-width: 980px) { .compare-layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; } .summary { position: sticky; top: 16px; } }
+.qs { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.q h3 { font-size: 19px; font-weight: 700; font-stretch: 100%; }
+.q-num { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.q-text { margin: 6px 0 16px; max-width: 70ch; }
+.qg { display: grid; grid-template-columns: var(--lw) repeat(var(--k), minmax(0, 1fr)) 3.4rem; column-gap: 0; row-gap: 0; align-items: center; }
+.pv-in { display: none; }
+.opt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 2px; min-width: 0; }
+.opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.opt label { cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; }
+.box {
+  width: 30px; height: 30px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--surface);
+  display: grid; place-items: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; position: relative;
+}
+.box svg { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); opacity: 0; }
+.box svg path { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
+.opt input:checked + label .box svg { opacity: 1; }
+.opt input:checked + label .box .n { opacity: .25; }
+.opt label:hover .box { background: var(--wash); }
+.opt input:focus-visible + label .box { outline: 2px solid var(--ink); outline-offset: 3px; }
+.opt .otxt { font-size: 12.5px; line-height: 1.25; text-align: center; color: var(--ink-2); }
+.opt input:checked + label .otxt { color: var(--ink); font-weight: 600; }
+.q-anchors { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--ink-2); line-height: 1.3; padding-top: 6px; }
+.q-anchors span { max-width: 48%; }
+.q-anchors span:last-child { text-align: right; }
+.prow-head { font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 18px 0 4px; }
+.prow-head.r { text-align: right; }
+.plabel { font-size: 13.5px; line-height: 1.2; padding-right: 8px; display: flex; align-items: center; gap: 7px; min-width: 0; }
+.plabel .sw { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.ptrack { position: relative; height: 28px; }
+.ptrack .base { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--rule); }
+.ptrack .tick { position: absolute; top: 50%; width: 1px; height: 7px; margin-top: -3px; background: var(--rule-2); }
+.ptrack .dot { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
+.ptrack .you { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); opacity: .85; }
+.pval { text-align: right; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.q-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; margin-top: 14px; }
+.q-you { margin: 0; font-size: 14px; min-height: 1.5em; max-width: 62ch; }
+.q-you.empty { color: var(--ink-3); }
+.linkbtn { font: inherit; font-size: 13px; color: var(--ink-2); background: none; border: 0; padding: 2px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.linkbtn:hover { color: var(--ink); }
+@media (max-width: 560px) {
+  :root { --lw: 6rem; }
+  .card { padding: 16px 14px; }
+  .box { width: 26px; height: 26px; font-size: 12px; }
+  .dp-row, .dp-axis, .dp-head { grid-template-columns: var(--lw) minmax(0, 1fr) 2.4rem; column-gap: 8px; }
+  .dp-dk { display: none; }
+  .dp-label { font-size: 13px; }
+  .qg { grid-template-columns: repeat(var(--k), minmax(0, 1fr)); }
+  .qg .gc, .qg .pval { display: none; }
+  .qg .ptrack, .qg .q-anchors, .qg .prow-head.mid, .qg .plabel { grid-column: 1 / -1 !important; }
+  .qg .plabel { padding: 6px 0 0; font-size: 12.5px; }
+  .qg .ptrack { height: 20px; }
+  .pv-in { display: inline; margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .close-list li { grid-template-columns: 8.6rem minmax(0, 1fr) 2.2rem; }
+}
+
+.summary h3 { font-size: 20px; font-weight: 700; font-stretch: 100%; }
+.sum-sub { color: var(--ink-2); font-size: 13px; margin: 4px 0 14px; }
+.close-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.close-list li { display: grid; grid-template-columns: 8.8rem minmax(0, 1fr) 2.2rem; gap: 10px; align-items: center; font-size: 14px; }
+.close-list .nm { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.close-list .nm .sw { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+.close-list .bar { height: 10px; background: var(--wash); border-radius: 2px; position: relative; overflow: hidden; }
+.close-list .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: var(--c); border-radius: 0 3px 3px 0; }
+.close-list .v { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.close-list li.top .nm { font-weight: 700; }
+.empty-state { border: 1.5px dashed var(--rule-2); border-radius: 8px; padding: 18px 16px; color: var(--ink-2); font-size: 14px; }
+.empty-state b { color: var(--ink); display: block; margin-bottom: 4px; font-family: var(--f-display); font-size: 16px; }
+.fine { font-size: 12.5px; color: var(--ink-2); margin: 14px 0 0; }
+.btn {
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 8px 14px; border-radius: var(--radius);
+  border: 1px solid var(--rule-2); background: var(--surface); color: var(--ink); margin-top: 14px;
+}
+.btn:hover { border-color: var(--ink); }
+.privacy { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--ink-2); margin: -6px 0 20px; max-width: 70ch; }
+.privacy svg { flex: none; margin-top: 2px; }
+.privacy svg path { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- about */
+.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.about-grid .card h3 { font-size: 17px; font-weight: 700; font-stretch: 100%; margin-bottom: 8px; }
+.about-grid .card p, .about-grid .card li { font-size: 14px; color: var(--ink-2); }
+.about-grid .card p { margin: 0 0 8px; }
+.about-grid .card ul { margin: 0; padding-left: 18px; }
+.about-grid .card li { margin-bottom: 5px; }
+.cite { font-size: 13px; color: var(--ink-2); max-width: 90ch; margin: 22px 0 0; }
+footer.foot { margin-top: 40px; padding-block: 22px 40px; border-top: 1px solid var(--rule-2); font-size: 13px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+/* ---------- tooltip */
+.tip {
+  position: fixed; z-index: 50; pointer-events: none; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--rule-2); border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.35;
+  box-shadow: 0 6px 24px rgba(0,0,0,.14); max-width: 280px;
+}
+.tip .t-h { font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
+.tip .t-r { display: flex; align-items: center; gap: 8px; }
+.tip .t-r i { width: 12px; height: 3px; border-radius: 2px; background: var(--c); flex: none; }
+.tip .t-r b { font-variant-numeric: tabular-nums; }
+.tip .t-r span { color: var(--ink-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .dot, .ptrack .you, .close-list .bar i { transition: left .25s ease, width .25s ease; }
+}
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <div class="eyebrow"><span class="tag">Prototype</span><span>Built with British Election Study data</span></div>
+    <h1>Voting Insights</h1>
+    <p class="lede">What did voters in Great Britain think right after the 2024 General Election? Explore their attitudes by vote, age, education and region, and see how your own views compare with the electorates of the parties.</p>
+    <ul class="facts" id="facts"></ul>
+    <nav class="sitenav" aria-label="Sections">
+      <a href="#explore">Explore the data</a>
+      <a href="#compare">Compare yourself</a>
+      <a href="#about">About the data</a>
+    </nav>
+  </header>
+
+  <section class="block" id="explore" aria-labelledby="explore-h">
+    <div class="sec-head"><h2 id="explore-h">Explore the data</h2></div>
+    <p class="sec-intro">Choose a question and a way to split the sample. All figures are weighted, and every chart comes with its numbers.</p>
+    <div class="controls">
+      <div class="ctl ctl-q"><label for="item-select">Question</label><select id="item-select"></select></div>
+      <div class="ctl"><span class="lbl" id="by-lbl">Split by</span><fieldset class="seg" id="by-seg" aria-labelledby="by-lbl"></fieldset></div>
+    </div>
+    <div class="card">
+      <div class="chart-title" id="chart-title"></div>
+      <div class="chart-sub" id="chart-sub"></div>
+      <div class="chart" id="chart"></div>
+      <p class="note" id="chart-note"></p>
+      <details class="numbers" id="numbers"><summary>Show the numbers</summary><div class="table-wrap" id="table-wrap"></div></details>
+    </div>
+  </section>
+
+  <section class="block" id="compare" aria-labelledby="compare-h">
+    <div class="sec-head"><h2 id="compare-h">Compare yourself</h2></div>
+    <p class="sec-intro">Answer five questions from the survey. Under each question, the dots show the average answer of each party’s 2024 voters, and the line marks your answer.</p>
+    <p class="privacy"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 7.5h9v6.5h-9zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5"/></svg><span>Your answers stay in this browser tab. Nothing is stored or sent, and the result disappears when you close the page.</span></p>
+    <div class="compare-layout">
+      <div class="qs" id="qs"></div>
+      <aside class="card summary" id="summary" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section class="block" id="about" aria-labelledby="about-h">
+    <div class="sec-head"><h2 id="about-h">About the data</h2></div>
+    <div class="about-grid">
+      <div class="card">
+        <h3>Data</h3>
+        <p>The figures come from Wave 29 of the British Election Study Internet Panel, an online survey conducted right after the General Election of 4 July 2024. It covers England, Scotland and Wales.</p>
+        <p id="about-n"></p>
+      </div>
+      <div class="card">
+        <h3>Method</h3>
+        <ul>
+          <li>All percentages and averages use the Wave 29 survey weight.</li>
+          <li>Error bars are 95% confidence intervals based on the effective sample size of the weighted data.</li>
+          <li>Groups with fewer than 50 respondents are not shown.</li>
+          <li>“Don’t know” answers are excluded from averages and reported separately.</li>
+          <li>Vote at the 2024 election is the vote respondents recalled in this wave.</li>
+          <li>The most important issue was asked as an open question. The BES coded the answers with a large language model, and this prototype groups the codes into twelve categories.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Privacy and impartiality</h3>
+        <ul>
+          <li>The page contains aggregated tables only. No individual answers from the survey are published.</li>
+          <li>Your answers in “Compare yourself” never leave your browser.</li>
+          <li>All parties are shown with the same design and the same calculations. Party colours follow common election coverage.</li>
+          <li>The comparison describes how close your answers are to the average voter of each party. It is not a voting recommendation.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Limitations</h3>
+        <ul>
+          <li>Recalled vote can differ from the actual vote.</li>
+          <li>Small electorates such as Plaid Cymru have wider uncertainty. The SNP and Plaid Cymru only stood in Scotland and Wales.</li>
+          <li>The comparison uses averages and ignores how much voters of the same party differ from each other.</li>
+          <li>Question texts are shortened. The full wording is in the BES questionnaire.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Next steps</h3>
+        <ul>
+          <li>Questions in natural language, answered from the BES data with sources for every figure.</li>
+          <li>More waves to show how attitudes change over time.</li>
+          <li>Safety tests for accuracy and political impartiality, and usability tests with members of the public.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="cite" id="cite"></p>
+  </section>
+
+  <footer class="foot">
+    <span>Prototype by Joseph Nserat. This is not an official product of the British Election Study.</span>
+    <span>Code: <a href="https://github.com/JosephNserat/bes-voting-insights" target="_blank" rel="noopener">github.com/JosephNserat/bes-voting-insights</a></span>
+  </footer>
+</div>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script id="bes-data" type="application/json">__DATA__</script>
+<script>
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('bes-data').textContent);
+  var ITEMS = D.items;
+  var PARTY_SHORT = { lab: 'Lab', con: 'Con', ref: 'Reform', ld: 'LD', grn: 'Green', snp: 'SNP', pc: 'Plaid', oth: 'Other', dnv: 'No vote', all: 'All' };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = String(text);
+    return e;
+  }
+  function $(id) { return document.getElementById(id); }
+  function fmtN(n) { return n.toLocaleString('en-GB'); }
+  function pct(v, d) { return (d ? v.toFixed(d) : Math.round(v)) + '%'; }
+  function colorVar(key) { return PARTY_SHORT[key] ? 'var(--p-' + key + ')' : 'var(--ink)'; }
+  function posCalc(f, pad) { return 'calc(' + pad + 'px + (100% - ' + (2 * pad) + 'px) * ' + f.toFixed(4) + ')'; }
+
+  /* ---------------- tooltip */
+  var tip = $('tip');
+  function fillTip(head, rows) {
+    tip.textContent = '';
+    if (head) tip.appendChild(el('div', 't-h', head));
+    rows.forEach(function (r) {
+      var row = el('div', 't-r');
+      if (r.c) { var i = el('i'); i.style.setProperty('--c', r.c); row.appendChild(i); }
+      row.appendChild(el('b', null, r.v));
+      if (r.l) row.appendChild(el('span', null, r.l));
+      tip.appendChild(row);
+    });
+    tip.hidden = false;
+  }
+  function placeTip(x, y) {
+    var w = tip.offsetWidth, h = tip.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var left = x + 14, top = y + 14;
+    if (left + w > vw - 8) left = Math.max(8, x - w - 14);
+    if (top + h > vh - 8) top = Math.max(8, y - h - 14);
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  }
+  function bindTip(node, getContent) {
+    node.addEventListener('pointerenter', function (e) { var c = getContent(); fillTip(c[0], c[1]); placeTip(e.clientX, e.clientY); });
+    node.addEventListener('pointermove', function (e) { placeTip(e.clientX, e.clientY); });
+    node.addEventListener('pointerleave', function () { tip.hidden = true; });
+    node.addEventListener('focus', function () { var c = getContent(); fillTip(c[0], c[1]); var r = node.getBoundingClientRect(); placeTip(r.left + r.width / 2, r.bottom); });
+    node.addEventListener('blur', function () { tip.hidden = true; });
+  }
+  window.addEventListener('scroll', function () { tip.hidden = true; }, { passive: true });
+
+  /* ---------------- header facts and about */
+  (function () {
+    var facts = [[fmtN(D.meta.n), 'respondents'], ['5–19 July 2024', 'fieldwork, Wave 29'], [String(ITEMS.length), 'questions to explore'], ['7', 'party electorates to compare']];
+    var ul = $('facts');
+    facts.forEach(function (f) { var li = el('li'); li.appendChild(el('b', null, f[0])); li.appendChild(el('span', null, f[1])); ul.appendChild(li); });
+    $('about-n').textContent = 'Sample: ' + fmtN(D.meta.n) + ' respondents. Fieldwork: ' + D.meta.fieldwork + '.';
+    $('cite').textContent = 'Data: ' + D.meta.citation + '. The microdata are available from the British Election Study after free registration. This page uses aggregated tables only.';
+  })();
+
+  /* ---------------- explore */
+  var state = { item: 'immigSelf', by: 'vote' };
+  var CAT_SCHEMES = {
+    5: ['neg2', 'neg1', 'mid', 'pos1', 'pos2'],
+    4: ['neg2', 'neg1', 'pos1', 'pos2']
+  };
+  function catColors(item) {
+    var cats = item.categories, roles = [];
+    var core = cats.filter(function (c) { return c !== "Don't know" && c !== 'I would not vote'; });
+    var scheme = item.key === 'euRefVoteAfter' ? ['pos2', 'neg2'] : (CAT_SCHEMES[core.length] || []);
+    var j = 0;
+    cats.forEach(function (c) {
+      if (c === "Don't know") roles.push('dkc');
+      else if (c === 'I would not vote') roles.push('oth');
+      else roles.push(scheme[j++] || 'mid');
+    });
+    return roles;
+  }
+
+  (function buildControls() {
+    var sel = $('item-select'), topics = {};
+    ITEMS.forEach(function (it) {
+      if (!topics[it.topic]) { topics[it.topic] = el('optgroup'); topics[it.topic].label = it.topic; sel.appendChild(topics[it.topic]); }
+      var o = el('option', null, it.label); o.value = it.key; topics[it.topic].appendChild(o);
+    });
+    sel.value = state.item;
+    sel.addEventListener('change', function () { state.item = sel.value; renderExplore(); });
+    var seg = $('by-seg');
+    var order = [['all', 'Everyone'], ['vote', '2024 vote'], ['age', 'Age'], ['gender', 'Gender'], ['edu', 'Education'], ['region', 'Region']];
+    order.forEach(function (b) {
+      var id = 'by-' + b[0];
+      var inp = el('input'); inp.type = 'radio'; inp.name = 'by'; inp.id = id; inp.value = b[0]; inp.checked = b[0] === state.by;
+      inp.addEventListener('change', function () { state.by = inp.value; renderExplore(); });
+      var lab = el('label', null, b[1]); lab.htmlFor = id;
+      seg.appendChild(inp); seg.appendChild(lab);
+    });
+  })();
+
+  function rowColor(key) { return state.by === 'vote' ? colorVar(key) : 'var(--ink)'; }
+
+  function renderDots(item, rows, chart) {
+    var span = item.max - item.min, pad = 10;
+    var head = el('div', 'dp-head');
+    head.appendChild(el('div')); head.appendChild(el('div'));
+    head.appendChild(el('div', 'r', 'Average')); head.appendChild(el('div', 'r dp-dk', 'Don’t know'));
+    chart.appendChild(head);
+    rows.forEach(function (r) {
+      var row = el('div', 'dp-row');
+      row.appendChild(el('div', 'dp-label', r.label));
+      var tr = el('div', 'track');
+      tr.appendChild(el('div', 'base'));
+      for (var v = item.min; v <= item.max; v++) { var t = el('span', 'tick'); t.style.left = posCalc((v - item.min) / span, pad); tr.appendChild(t); }
+      if (r.suppressed) {
+        tr.textContent = ''; tr.appendChild(el('span', 'supp', 'Too few respondents'));
+        row.appendChild(tr); row.appendChild(el('div')); row.appendChild(el('div', 'dp-dk'));
+        chart.appendChild(row); return;
+      }
+      var ci = el('span', 'ci');
+      ci.style.left = posCalc((r.lo - item.min) / span, pad);
+      ci.style.width = 'calc((100% - ' + 2 * pad + 'px) * ' + ((r.hi - r.lo) / span).toFixed(4) + ')';
+      tr.appendChild(ci);
+      var d = el('span', 'dot'); d.style.left = posCalc((r.mean - item.min) / span, pad); d.style.setProperty('--c', rowColor(r.key));
+      tr.appendChild(d);
+      row.appendChild(tr);
+      row.appendChild(el('div', 'dp-val r', r.mean.toFixed(1)));
+      row.appendChild(el('div', 'dp-dk r', pct(r.dk)));
+      row.tabIndex = 0;
+      bindTip(row, function () {
+        return [r.label + ' · ' + fmtN(r.n) + ' respondents', [
+          { v: r.mean.toFixed(2), l: 'average on the ' + item.min + '–' + item.max + ' scale', c: rowColor(r.key) },
+          { v: r.lo.toFixed(2) + '–' + r.hi.toFixed(2), l: '95% confidence interval' },
+          { v: pct(r.dk, 1), l: 'don’t know' }]];
+      });
+      chart.appendChild(row);
+    });
+    var ax = el('div', 'dp-axis'); ax.appendChild(el('div'));
+    var at = el('div', 'axis-ticks');
+    var step = (span > 7 && chart.clientWidth < 520) ? 2 : 1;
+    for (var v = item.min; v <= item.max; v += step) { var s = el('span', null, v); s.style.left = posCalc((v - item.min) / span, pad); at.appendChild(s); }
+    ax.appendChild(at); ax.appendChild(el('div')); ax.appendChild(el('div', 'dp-dk'));
+    chart.appendChild(ax);
+    var an = el('div', 'dp-axis'); an.appendChild(el('div'));
+    var a = el('div', 'anchors'); a.appendChild(el('span', null, item.min + ' = ' + item.low)); a.appendChild(el('span', null, item.max + ' = ' + item.high));
+    an.appendChild(a); an.appendChild(el('div')); an.appendChild(el('div', 'dp-dk'));
+    chart.appendChild(an);
+  }
+
+  function renderHist(item, r, chart) {
+    var k = item.max - item.min + 1, maxP = Math.max.apply(null, r.dist), modal = r.dist.indexOf(maxP);
+    var h = el('div', 'hist'); h.style.setProperty('--k', k);
+    r.dist.forEach(function (p, i) {
+      var col = el('div', 'col'); col.tabIndex = 0;
+      if (i === modal) col.appendChild(el('span', 'vlab', pct(p)));
+      var b = el('div', 'bar'); b.style.height = (p / maxP * 82).toFixed(2) + '%'; col.appendChild(b);
+      var val = item.min + i;
+      bindTip(col, function () {
+        var lbl = val === item.min ? item.low : (val === item.max ? item.high : null);
+        return ['Answer ' + val + (lbl ? ' (' + lbl + ')' : ''), [{ v: pct(p, 1), l: 'of respondents who gave an answer', c: 'var(--ink)' }]];
+      });
+      h.appendChild(col);
+    });
+    var mm = el('div', 'mean-mark'); mm.style.left = ((r.mean - item.min + 0.5) / k * 100).toFixed(2) + '%';
+    mm.appendChild(el('span', null, 'Average ' + r.mean.toFixed(1)));
+    h.appendChild(mm);
+    chart.appendChild(h);
+    var x = el('div', 'hist-x'); x.style.setProperty('--k', k);
+    for (var v = item.min; v <= item.max; v++) x.appendChild(el('span', null, v));
+    chart.appendChild(x);
+    var a = el('div', 'anchors'); a.appendChild(el('span', null, item.min + ' = ' + item.low)); a.appendChild(el('span', null, item.max + ' = ' + item.high));
+    chart.appendChild(a);
+  }
+
+  function renderStack(item, rows, chart) {
+    var roles = catColors(item);
+    var lg = el('div', 'legend');
+    item.categories.forEach(function (c, i) {
+      var k = el('span', 'key'); var sw = el('span', 'sw'); sw.style.setProperty('--c', 'var(--' + roles[i] + ')');
+      k.appendChild(sw); k.appendChild(el('span', null, c)); lg.appendChild(k);
+    });
+    chart.appendChild(lg);
+    var bars = [];
+    rows.forEach(function (r) {
+      var row = el('div', 'sb-row');
+      row.appendChild(el('div', 'dp-label', r.label));
+      if (r.suppressed) { row.appendChild(el('span', 'supp', 'Too few respondents')); chart.appendChild(row); return; }
+      var bar = el('div', 'sb-bar');
+      r.pct.forEach(function (p, i) {
+        if (p <= 0) return;
+        var s = el('div', 'seg-b'); s.style.setProperty('--w', p); s.style.setProperty('--c', 'var(--' + roles[i] + ')'); s.style.setProperty('--on', 'var(--on-' + roles[i] + ')');
+        s.dataset.p = p; s.tabIndex = 0;
+        bindTip(s, function () { return [r.label + ' · ' + fmtN(r.n) + ' respondents', [{ v: pct(p, 1), l: item.categories[i], c: 'var(--' + roles[i] + ')' }]]; });
+        bar.appendChild(s);
+      });
+      row.appendChild(bar); bars.push(bar);
+      chart.appendChild(row);
+    });
+    requestAnimationFrame(function () {
+      bars.forEach(function (bar) {
+        Array.prototype.forEach.call(bar.children, function (s) {
+          if (s.getBoundingClientRect().width >= 38) s.appendChild(el('span', 't', Math.round(+s.dataset.p) + '%'));
+        });
+      });
+    });
+  }
+
+  function renderHeat(item, rows, chart) {
+    var wrap = el('div', 'table-wrap');
+    var t = el('table', 'heat'), thead = el('thead'), tr = el('tr');
+    var th0 = el('th', 'rowh'); th0.scope = 'col'; th0.textContent = ''; tr.appendChild(th0);
+    item.categories.forEach(function (c) { var th = el('th', null, c); th.scope = 'col'; tr.appendChild(th); });
+    thead.appendChild(tr); t.appendChild(thead);
+    var all = []; rows.forEach(function (r) { if (!r.suppressed) all = all.concat(r.pct); });
+    var maxP = Math.max.apply(null, all);
+    var tb = el('tbody');
+    rows.forEach(function (r) {
+      var row = el('tr'); var th = el('th', 'rowh', r.label); th.scope = 'row'; row.appendChild(th);
+      if (r.suppressed) { var td = el('td', 'supp', 'Too few respondents'); td.colSpan = item.categories.length; td.style.setProperty('--a', '0%'); row.appendChild(td); tb.appendChild(row); return; }
+      var rmax = Math.max.apply(null, r.pct);
+      r.pct.forEach(function (p, i) {
+        var a = Math.round(Math.min(1, p / maxP) * 88);
+        var td = el('td', (a > 52 ? 'strong' : '') + (p === rmax ? ' max' : ''), Math.round(p) + '%');
+        td.style.setProperty('--a', a + '%'); td.tabIndex = 0;
+        bindTip(td, function () { return [r.label + ' · ' + fmtN(r.n) + ' coded answers', [{ v: pct(p, 1), l: item.categories[i], c: 'var(--heat)' }]]; });
+        row.appendChild(td);
+      });
+      tb.appendChild(row);
+    });
+    t.appendChild(tb); wrap.appendChild(t); chart.appendChild(wrap);
+  }
+
+  function renderTable(item, rows) {
+    var wrap = $('table-wrap'); wrap.textContent = '';
+    var t = el('table', 'data'), thead = el('thead'), tr = el('tr');
+    var cols = item.kind === 'mean' ? ['Average', '95% CI', 'Don’t know', 'Respondents'] : item.categories.concat(['Respondents']);
+    tr.appendChild(el('th', null, 'Group'));
+    cols.forEach(function (c) { tr.appendChild(el('th', null, c)); });
+    thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) {
+      var row = el('tr'); row.appendChild(el('td', null, r.label));
+      if (r.suppressed) { var td = el('td', null, 'Too few respondents (' + r.n + ')'); td.colSpan = cols.length; row.appendChild(td); }
+      else if (item.kind === 'mean') {
+        [r.mean.toFixed(2), r.lo.toFixed(2) + '–' + r.hi.toFixed(2), pct(r.dk, 1), fmtN(r.n)].forEach(function (v) { row.appendChild(el('td', null, v)); });
+      } else {
+        r.pct.forEach(function (p) { row.appendChild(el('td', null, pct(p, 1))); });
+        row.appendChild(el('td', null, fmtN(r.n)));
+      }
+      tb.appendChild(row);
+    });
+    t.appendChild(tb); wrap.appendChild(t);
+  }
+
+  function renderExplore() {
+    var item = ITEMS.filter(function (i) { return i.key === state.item; })[0];
+    var rows = D.results[item.key][state.by];
+    var byLabel = D.breakdowns[state.by].label;
+    $('chart-title').textContent = item.label;
+    var chart = $('chart'); chart.textContent = '';
+    var sub, note;
+    if (item.kind === 'mean' && state.by === 'all') {
+      sub = 'Share of respondents for each answer on the ' + item.min + '–' + item.max + ' scale, with the weighted average.';
+      note = 'Weighted percentages of all respondents who gave an answer. ' + pct(rows[0].dk, 1) + ' said “don’t know”.';
+      renderHist(item, rows[0], chart);
+    } else if (item.kind === 'mean') {
+      sub = 'Weighted average on a scale from ' + item.min + ' to ' + item.max + ', by ' + byLabel.toLowerCase() + '.';
+      note = 'Dots show weighted averages, and lines show 95% confidence intervals. “Don’t know” answers are excluded from the averages. Groups with fewer than ' + D.meta.min_n + ' respondents are not shown.';
+      renderDots(item, rows, chart);
+    } else if (item.kind === 'stack') {
+      sub = 'Weighted share of answers' + (state.by === 'all' ? '' : ', by ' + byLabel.toLowerCase()) + '.';
+      note = 'Weighted percentages, which may not add up to 100 because of rounding. Groups with fewer than ' + D.meta.min_n + ' respondents are not shown.';
+      renderStack(item, rows, chart);
+    } else {
+      sub = 'Weighted share of coded answers' + (state.by === 'all' ? '' : ', by ' + byLabel.toLowerCase()) + '. The darker the cell, the larger the share.';
+      note = 'Open answers coded by the BES with a large language model and grouped into twelve categories for this prototype. Answers that could not be coded are excluded. The largest share in each row is set in bold.';
+      renderHeat(item, rows, chart);
+    }
+    $('chart-sub').textContent = sub;
+    $('chart-note').textContent = note;
+    $('numbers').hidden = item.kind === 'heat';
+    if (item.kind !== 'heat') renderTable(item, rows);
+  }
+
+  /* ---------------- compare */
+  var Q = D.compare, PARTIES = D.parties;
+  var answers = Q.map(function () { return null; });
+  var qNodes = [];
+  var CROSS = 'M6.2 6.6 C10 10.4 14 14.6 18.2 18.1 M17.8 6.2 C14 10.2 10.2 14 6.4 18.3';
+
+  function valueLabel(q, st) {
+    if (q.min != null) return { head: 'Average', v: (q.min + st.mean * (q.options.length - 1)).toFixed(1) };
+    if (q.key === 'euRefVoteAfter') return { head: 'Rejoin', v: pct(st.dist[0]) };
+    if (q.agree) return { head: 'Agree', v: pct(st.dist[3] + st.dist[4]) };
+    return { head: 'Satisfied', v: pct(st.dist[2] + st.dist[3]) };
+  }
+  function slotPos(q, f) { var k = q.options.length; return ((0.5 + f * (k - 1)) / k * 100).toFixed(3) + '%'; }
+
+  Q.forEach(function (q, qi) {
+    var k = q.options.length;
+    var art = el('article', 'card q'); art.id = 'q-' + q.key;
+    art.appendChild(el('span', 'q-num', 'Question ' + (qi + 1) + ' of ' + Q.length));
+    art.appendChild(el('h3', null, q.short));
+    art.appendChild(el('p', 'q-text', q.text));
+    var g = el('div', 'qg');
+    g.style.setProperty('--k', k);
+    g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', q.short);
+    g.appendChild(el('div', 'gc'));
+    var inputs = [];
+    q.options.forEach(function (o, oi) {
+      var cell = el('div', 'opt');
+      var inp = el('input'); inp.type = 'radio'; inp.name = 'q-' + q.key; inp.id = 'q-' + q.key + '-' + oi; inp.value = oi;
+      var lab = el('label'); lab.htmlFor = inp.id;
+      var box = el('span', 'box');
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+      var path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', CROSS); svg.appendChild(path);
+      if (q.min != null) box.appendChild(el('span', 'n', o));
+      box.appendChild(svg); lab.appendChild(box);
+      if (q.min == null) lab.appendChild(el('span', 'otxt', o));
+      else lab.setAttribute('aria-label', o + (oi === 0 ? ' (' + q.low + ')' : oi === k - 1 ? ' (' + q.high + ')' : ''));
+      inp.addEventListener('change', function () { answers[qi] = oi; updateQuestion(qi); renderSummary(); });
+      cell.appendChild(inp); cell.appendChild(lab); g.appendChild(cell); inputs.push(inp);
+    });
+    g.appendChild(el('div', 'gc'));
+    if (q.min != null) {
+      g.appendChild(el('div', 'gc'));
+      var an = el('div', 'q-anchors'); an.style.gridColumn = '2 / span ' + k;
+      an.appendChild(el('span', null, q.low)); an.appendChild(el('span', null, q.high));
+      g.appendChild(an); g.appendChild(el('div', 'gc'));
+    }
+    g.appendChild(el('div', 'prow-head gc'));
+    var ph = el('div', 'prow-head mid', 'Average answer of each party’s 2024 voters'); ph.style.gridColumn = '2 / span ' + k; g.appendChild(ph);
+    g.appendChild(el('div', 'prow-head r gc', valueLabel(q, q.stats.all).head));
+    var youMarks = [];
+    ['all'].concat(PARTIES.map(function (p) { return p.key; })).forEach(function (pk) {
+      var st = q.stats[pk];
+      var name = pk === 'all' ? 'All respondents' : PARTIES.filter(function (p) { return p.key === pk; })[0].label;
+      var lab = el('div', 'plabel'); var sw = el('span', 'sw'); sw.style.setProperty('--c', colorVar(pk));
+      lab.appendChild(sw);
+      lab.appendChild(el('span', null, name));
+      var vl = valueLabel(q, st);
+      lab.appendChild(el('span', 'pv-in', vl.head + ' ' + vl.v));
+      var tr = el('div', 'ptrack'); tr.style.gridColumn = '2 / span ' + k;
+      tr.appendChild(el('div', 'base'));
+      for (var i = 0; i < k; i++) { var t = el('span', 'tick'); t.style.left = slotPos(q, i / (k - 1)); tr.appendChild(t); }
+      var you = el('span', 'you'); you.hidden = true; tr.appendChild(you); youMarks.push(you);
+      var d = el('span', 'dot'); d.style.left = slotPos(q, st.mean); d.style.setProperty('--c', colorVar(pk)); tr.appendChild(d);
+      var val = el('div', 'pval', vl.v);
+      tr.tabIndex = 0;
+      bindTip(tr, function () {
+        var rows = q.min != null
+          ? [{ v: vl.v, l: 'average answer', c: colorVar(pk) }]
+          : q.options.map(function (o, oi) { return { v: pct(st.dist[oi]), l: o }; });
+        return [name + ' · ' + fmtN(st.n) + ' respondents', rows];
+      });
+      g.appendChild(lab); g.appendChild(tr); g.appendChild(val);
+    });
+    art.appendChild(g);
+    var foot = el('div', 'q-foot');
+    var yp = el('p', 'q-you empty', 'Choose an answer to see where you stand.'); yp.setAttribute('aria-live', 'polite');
+    var skip = el('button', 'linkbtn', 'Clear answer'); skip.type = 'button';
+    skip.addEventListener('click', function () { answers[qi] = null; inputs.forEach(function (x) { x.checked = false; }); updateQuestion(qi); renderSummary(); });
+    foot.appendChild(yp); foot.appendChild(skip);
+    art.appendChild(foot);
+    $('qs').appendChild(art);
+    qNodes.push({ you: youMarks, text: yp, inputs: inputs });
+  });
+
+  function updateQuestion(qi) {
+    var q = Q[qi], a = answers[qi], n = qNodes[qi], k = q.options.length;
+    n.you.forEach(function (m) { m.hidden = a == null; if (a != null) m.style.left = slotPos(q, a / (k - 1)); });
+    if (a == null) { n.text.className = 'q-you empty'; n.text.textContent = 'Choose an answer to see where you stand.'; return; }
+    var dist = q.stats.all.dist, same = dist[a];
+    var lower = 0, higher = 0;
+    dist.forEach(function (p, i) { if (i < a) lower += p; if (i > a) higher += p; });
+    n.text.className = 'q-you';
+    if (q.min != null) {
+      n.text.textContent = pct(same) + ' of all respondents chose ' + q.options[a] + ' as well. ' + pct(lower) + ' chose a lower and ' + pct(higher) + ' a higher value.';
+    } else {
+      n.text.textContent = pct(same) + ' of all respondents gave the same answer: “' + q.options[a] + '”.';
+    }
+  }
+
+  function renderSummary() {
+    var box = $('summary'); box.textContent = '';
+    box.appendChild(el('h3', null, 'Closest electorates'));
+    var answered = answers.map(function (a, i) { return a == null ? null : i; }).filter(function (i) { return i != null; });
+    box.appendChild(el('p', 'sum-sub', 'Based on ' + answered.length + ' of ' + Q.length + ' answers.'));
+    if (answered.length < 2) {
+      var es = el('div', 'empty-state');
+      es.appendChild(el('b', null, 'Answer at least two questions'));
+      es.appendChild(el('span', null, 'Your result appears here and ranks the voters of all seven parties by how close their average answers are to yours.'));
+      box.appendChild(es);
+    } else {
+      var scores = PARTIES.map(function (p) {
+        var dsum = 0;
+        answered.forEach(function (qi) { var q = Q[qi]; dsum += Math.abs(answers[qi] / (q.options.length - 1) - q.stats[p.key].mean); });
+        return { p: p, s: 100 * (1 - dsum / answered.length) };
+      }).sort(function (a, b) { return b.s - a.s; });
+      var ol = el('ol', 'close-list');
+      scores.forEach(function (x, i) {
+        var li = el('li', i === 0 ? 'top' : '');
+        var nm = el('span', 'nm'); var sw = el('span', 'sw'); sw.style.setProperty('--c', colorVar(x.p.key));
+        nm.appendChild(sw); nm.appendChild(el('span', null, x.p.label));
+        var bar = el('span', 'bar'); var fill = el('i'); fill.style.setProperty('--w', x.s.toFixed(1) + '%'); fill.style.setProperty('--c', colorVar(x.p.key)); bar.appendChild(fill);
+        li.appendChild(nm); li.appendChild(bar); li.appendChild(el('span', 'v', Math.round(x.s)));
+        ol.appendChild(li);
+      });
+      box.appendChild(ol);
+    }
+    box.appendChild(el('p', 'fine', 'Closeness runs from 0 to 100. It is 100 minus the average distance between your answer and the average answer of a party’s voters, with each question scaled from 0 to 100. The SNP and Plaid Cymru only stood in Scotland and Wales. This is a description of survey data and not a voting recommendation.'));
+    var reset = el('button', 'btn', 'Clear all answers'); reset.type = 'button';
+    reset.hidden = answered.length === 0;
+    reset.addEventListener('click', function () {
+      answers = answers.map(function () { return null; });
+      qNodes.forEach(function (n, qi) { n.inputs.forEach(function (x) { x.checked = false; }); updateQuestion(qi); });
+      renderSummary();
+    });
+    box.appendChild(reset);
+  }
+
+  renderExplore();
+  renderSummary();
+  var rt;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(renderExplore, 150); });
+})();
+</script>
